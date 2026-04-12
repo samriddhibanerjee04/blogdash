@@ -3,7 +3,7 @@ import { fetchPosts, savePost } from "../data/postsDB";
 import { useAuth } from "../context/AuthContext";
 import { notify } from "../utils/toast";
 import PostCard from "../components/PostCard";
-import { Search, Paperclip, Sparkles, FolderOpen, XCircle } from "lucide-react";
+import { Search, Paperclip, Sparkles, FolderOpen } from "lucide-react";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -21,7 +21,7 @@ export default function Dashboard() {
 
   const loadData = async () => {
     const data = await fetchPosts();
-    // Ensure data is an array before calling reverse
+    // Ensure data is an array before calling reverse so the app never crashes!
     if (Array.isArray(data)) {
       setPosts(data.reverse()); 
     } else {
@@ -87,8 +87,20 @@ export default function Dashboard() {
               <option>Gaming</option>
             </select>
             <button className="btn-primary" style={{ width: 'auto', padding: '0 20px' }} onClick={executeSearch}>Search</button>
-            <button className="btn-secondary" style={{ width: 'auto', padding: '0 16px', color: '#ef4444' }} onClick={clearSearch}>
-              <XCircle size={18} /> Clear
+            
+            {/* The updated Clear button with the solid tint */}
+            <button 
+              className="btn-secondary" 
+              style={{ 
+                width: 'auto', 
+                padding: '0 20px', 
+                color: '#ef4444', 
+                borderColor: 'rgba(239, 68, 68, 0.4)',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)'
+              }} 
+              onClick={clearSearch}
+            >
+              Clear
             </button>
           </div>
 
