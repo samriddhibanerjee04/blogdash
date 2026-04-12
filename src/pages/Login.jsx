@@ -9,13 +9,18 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (login(email, password)) {
-      notify.success("Welcome!");
-      navigate("/dashboard");
-    } else {
-      notify.error("Invalid credentials.");
+    try {
+      const success = await login(email, password);
+      if (success) {
+        notify.success("Welcome!");
+        navigate("/dashboard");
+      } else {
+        notify.error("Invalid credentials.");
+      }
+    } catch (error) {
+      notify.error("Login failed. Please try again.");
     }
   };
 

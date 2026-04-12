@@ -4,7 +4,11 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 export const fetchPosts = async () => {
   try {
     const response = await fetch(`${API_URL}/posts?_sort=id&_order=desc`);
-    return await response.json();
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
   } catch (error) {
     console.error("Error fetching posts:", error);
     return [];
@@ -12,20 +16,30 @@ export const fetchPosts = async () => {
 };
 
 export const savePost = async (postData) => {
-  const newPost = {
-    id: Date.now().toString(),
-    ...postData,
-    date: new Date().toLocaleDateString(),
-    upvotedBy: [], 
-    downvotedBy: [], 
-    comments: []
-  };
-  await fetch(`${API_URL}/posts`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(newPost)
-  });
-  return newPost;
+  try {
+    const newPost = {
+      id: Date.now().toString(),
+      ...postData,
+      date: new Date().toLocaleDateString(),
+      upvotedBy: [], 
+      downvotedBy: [], 
+      comments: []
+    };
+    const response = await fetch(`${API_URL}/posts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newPost)
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    return newPost;
+  } catch (error) {
+    console.error("Error saving post:", error);
+    throw error; // Re-throw so the dashboard can handle it
+  }
 };
 
 export const editPostInDB = async (id, updatedData) => {

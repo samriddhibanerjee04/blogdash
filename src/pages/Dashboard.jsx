@@ -21,7 +21,13 @@ export default function Dashboard() {
 
   const loadData = async () => {
     const data = await fetchPosts();
-    setPosts(data.reverse()); 
+    // Ensure data is an array before calling reverse
+    if (Array.isArray(data)) {
+      setPosts(data.reverse()); 
+    } else {
+      setPosts([]);
+      console.error("Expected array from fetchPosts, got:", data);
+    }
   };
 
   useEffect(() => { loadData(); }, []);
@@ -36,10 +42,16 @@ export default function Dashboard() {
 
   const handlePost = async () => {
     if (!title.trim() || !content.trim()) return notify.error("Title and content required!");
-    await savePost({ title, content, category, link, attachedFile, authorId: user.id, authorName: user.name, authorBadge: user.badge });
-    await loadData(); 
-    setTitle(""); setContent(""); setLink(""); setAttachedFile(null);
-    notify.success("Post published!");
+    
+    try {
+      await savePost({ title, content, category, link, attachedFile, authorId: user.id, authorName: user.name, authorBadge: user.badge });
+      await loadData(); 
+      setTitle(""); setContent(""); setLink(""); setAttachedFile(null);
+      notify.success("Post published!");
+    } catch (error) {
+      console.error("Failed to save post:", error);
+      notify.error("Failed to publish post. Please try again.");
+    }
   };
 
   const executeSearch = () => setActiveSearch(searchInput);

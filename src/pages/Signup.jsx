@@ -7,14 +7,18 @@ export default function Signup() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ name: "", email: "", password: "" });
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
-    const result = registerUser(formData.name, formData.email, formData.password);
-    if (result.success) {
-      notify.success(result.message);
-      navigate("/");
-    } else {
-      notify.error(result.message);
+    try {
+      const result = await registerUser(formData.name, formData.email, formData.password);
+      if (result.success) {
+        notify.success(result.message);
+        navigate("/");
+      } else {
+        notify.error(result.message);
+      }
+    } catch (error) {
+      notify.error("Registration failed. Please try again.");
     }
   };
 

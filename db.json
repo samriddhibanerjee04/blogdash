@@ -1,0 +1,56 @@
+{
+  "users": [
+    {
+      "id": "1776019366101",
+      "name": "sam",
+      "email": "sam@example.com",
+      "password": "123456",
+      "badge": "Author"
+    },
+    {
+      "id": "1776019382280",
+      "name": "sam",
+      "email": "pam@example.com",
+      "password": "123456",
+      "badge": "Author"
+    },
+    {
+      "id": "1776019613843",
+      "name": "pam",
+      "email": "ppam@example.com",
+      "password": "1234567",
+      "badge": "Author"
+    },
+    {
+      "id": "1776020305095",
+      "name": "dgyge",
+      "email": "dd@example.com",
+      "password": "123456789",
+      "badge": "Author"
+    },
+    {
+      "id": "1776020664747",
+      "name": "rrrr",
+      "email": "rrrr@example.com",
+      "password": "12345678",
+      "badge": "Author"
+    }
+  ],
+  "posts": [
+    {
+      "id": "1776020741052",
+      "title": "hyh7yh",
+      "content": "hyubh8uuhnin",
+      "category": "Tech",
+      "link": "",
+      "attachedFile": null,
+      "authorId": "1776020664747",
+      "authorName": "rrrr",
+      "authorBadge": "Author",
+      "date": "4/13/2026",
+      "upvotedBy": [],
+      "downvotedBy": [],
+      "comments": []
+    }
+  ]
+}
