@@ -14,12 +14,15 @@ export default function PostCard({ post, reloadFeed, isDetailView = false, compa
   // Local state for optimistic updates
   const [localUpvotedBy, setLocalUpvotedBy] = useState(post.upvotedBy || []);
   const [localDownvotedBy, setLocalDownvotedBy] = useState(post.downvotedBy || []);
+  const [isVoting, setIsVoting] = useState(false);
   
-  // Sync local state with prop changes
+  // Sync local state with prop changes only when not actively voting
   useEffect(() => {
-    setLocalUpvotedBy(post.upvotedBy || []);
-    setLocalDownvotedBy(post.downvotedBy || []);
-  }, [post.upvotedBy, post.downvotedBy]); 
+    if (!isVoting) {
+      setLocalUpvotedBy(post.upvotedBy || []);
+      setLocalDownvotedBy(post.downvotedBy || []);
+    }
+  }, [post.upvotedBy, post.downvotedBy, isVoting]); 
 
   const isOwner = user && user.id === post.authorId;
   const hasUpvoted = user && localUpvotedBy.includes(user.id);
@@ -36,6 +39,9 @@ export default function PostCard({ post, reloadFeed, isDetailView = false, compa
 
   const handleVote = async (type) => {
     if (!user) return notify.error("Please log in to vote!");
+    if (isVoting) return; // Prevent double-clicking
+    
+    setIsVoting(true);
     
     // Optimistic update - update UI immediately
     const userId = user.id;
@@ -74,6 +80,8 @@ export default function PostCard({ post, reloadFeed, isDetailView = false, compa
       setLocalUpvotedBy(post.upvotedBy || []);
       setLocalDownvotedBy(post.downvotedBy || []);
       notify.error("Failed to update vote. Please try again.");
+    } finally {
+      setIsVoting(false);
     }
   };
 
@@ -113,7 +121,7 @@ export default function PostCard({ post, reloadFeed, isDetailView = false, compa
                   <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}><Calendar size={14} /> {post.date}</span>
                 </>
               )}
-              {isOwner && <span className="badge">{post.authorBadge}</span>}
+              <span className="badge">{post.authorBadge}</span>
             </div>
           </div>
           
