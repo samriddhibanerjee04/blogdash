@@ -138,7 +138,21 @@ export default function PostCard({ post, reloadFeed, isDetailView = false, compa
         </p>
 
         {post.attachedFile && post.attachedFile.isImage && !compact && (
-          <img src={post.attachedFile.dataUrl} alt="Uploaded attachment" style={{ width: '100%', maxHeight: '400px', objectFit: 'cover', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '20px' }} />
+          <img 
+            src={post.attachedFile.dataUrl} 
+            alt="Uploaded attachment" 
+            style={{ 
+              width: '100%', 
+              height: 'auto', 
+              maxWidth: '100%', 
+              objectFit: 'contain', 
+              borderRadius: '12px', 
+              border: '1px solid var(--border-color)', 
+              marginBottom: '20px',
+              cursor: 'pointer'
+            }} 
+            onClick={() => window.open(post.attachedFile.dataUrl, '_blank')}
+          />
         )}
 
         {post.attachedFile && !post.attachedFile.isImage && (

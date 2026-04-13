@@ -12,7 +12,7 @@ export default function PostHistory() {
 
   const loadHistory = async () => {
     const data = await fetchPosts();
-    setPosts(data.reverse());
+    setPosts(data); // Remove .reverse() since API already returns newest first
   };
 
   useEffect(() => { loadHistory(); }, []);
