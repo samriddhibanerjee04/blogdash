@@ -66,7 +66,7 @@ export default function PostCard({ post, reloadFeed, isDetailView = false, compa
                   <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}><Calendar size={14} /> {post.date}</span>
                 </>
               )}
-              <span className="badge">{post.authorBadge}</span>
+              {isOwner && <span className="badge">{post.authorBadge}</span>}
             </div>
           </div>
           

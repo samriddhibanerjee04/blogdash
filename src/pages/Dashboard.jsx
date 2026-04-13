@@ -21,9 +21,9 @@ export default function Dashboard() {
 
   const loadData = async () => {
     const data = await fetchPosts();
-    // Ensure data is an array before calling reverse so the app never crashes!
+    // Ensure data is an array - API already returns posts in descending order (newest first)
     if (Array.isArray(data)) {
-      setPosts(data.reverse()); 
+      setPosts(data); // Remove .reverse() since API already sorts newest first
     } else {
       setPosts([]);
       console.error("Expected array from fetchPosts, got:", data);
