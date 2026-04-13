@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { deletePostFromDB, votePostInDB } from "../data/postsDB";
@@ -9,13 +9,23 @@ import { notify } from "../utils/toast";
 export default function PostCard({ post, reloadFeed, isDetailView = false, compact = false }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [showComments, setShowComments] = useState(isDetailView); 
+  const [showComments, setShowComments] = useState(isDetailView);
+  
+  // Local state for optimistic updates
+  const [localUpvotedBy, setLocalUpvotedBy] = useState(post.upvotedBy || []);
+  const [localDownvotedBy, setLocalDownvotedBy] = useState(post.downvotedBy || []);
+  
+  // Sync local state with prop changes
+  useEffect(() => {
+    setLocalUpvotedBy(post.upvotedBy || []);
+    setLocalDownvotedBy(post.downvotedBy || []);
+  }, [post.upvotedBy, post.downvotedBy]); 
 
   const isOwner = user && user.id === post.authorId;
-  const hasUpvoted = user && post.upvotedBy?.includes(user.id);
-  const hasDownvoted = user && post.downvotedBy?.includes(user.id);
-  const upvoteCount = post.upvotedBy?.length || 0;
-  const downvoteCount = post.downvotedBy?.length || 0;
+  const hasUpvoted = user && localUpvotedBy.includes(user.id);
+  const hasDownvoted = user && localDownvotedBy.includes(user.id);
+  const upvoteCount = localUpvotedBy.length;
+  const downvoteCount = localDownvotedBy.length;
 
   const extractYTId = (url) => {
     if (!url) return null;
@@ -26,8 +36,45 @@ export default function PostCard({ post, reloadFeed, isDetailView = false, compa
 
   const handleVote = async (type) => {
     if (!user) return notify.error("Please log in to vote!");
-    await votePostInDB(post.id, type, user.id);
-    if(reloadFeed) reloadFeed(); 
+    
+    // Optimistic update - update UI immediately
+    const userId = user.id;
+    let newUpvotedBy = [...localUpvotedBy];
+    let newDownvotedBy = [...localDownvotedBy];
+    
+    if (type === 'upvote') {
+      if (hasUpvoted) {
+        // Remove upvote
+        newUpvotedBy = newUpvotedBy.filter(id => id !== userId);
+      } else {
+        // Add upvote and remove any downvote
+        newUpvotedBy.push(userId);
+        newDownvotedBy = newDownvotedBy.filter(id => id !== userId);
+      }
+    } else if (type === 'downvote') {
+      if (hasDownvoted) {
+        // Remove downvote
+        newDownvotedBy = newDownvotedBy.filter(id => id !== userId);
+      } else {
+        // Add downvote and remove any upvote
+        newDownvotedBy.push(userId);
+        newUpvotedBy = newUpvotedBy.filter(id => id !== userId);
+      }
+    }
+    
+    // Update local state immediately for instant UI feedback
+    setLocalUpvotedBy(newUpvotedBy);
+    setLocalDownvotedBy(newDownvotedBy);
+    
+    try {
+      // Make API call in background
+      await votePostInDB(post.id, type, userId);
+    } catch (error) {
+      // Revert optimistic update on error
+      setLocalUpvotedBy(post.upvotedBy || []);
+      setLocalDownvotedBy(post.downvotedBy || []);
+      notify.error("Failed to update vote. Please try again.");
+    }
   };
 
   const handleDelete = () => {
